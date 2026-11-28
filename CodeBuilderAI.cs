@@ -38,15 +38,20 @@ namespace CodeBuilderAI
         {
             if (File.Exists(configPath))
             {
-                string[] lines = File.ReadAllLines(configPath);
-                if (lines.Length >= 1) apiKey = lines[0].Trim();
-                if (lines.Length >= 2 && !string.IsNullOrWhiteSpace(lines[1])) modelName = lines[1].Trim();
+                int idx = 0;
+                foreach (string line in File.ReadAllLines(configPath))
+                {
+                    if (idx == 0) apiKey = line.Trim();
+                    if (idx == 1 && !string.IsNullOrWhiteSpace(line)) modelName = line.Trim();
+                    idx++;
+                }
             }
         }
 
         private void SaveConfig()
         {
-            File.WriteAllLines(configPath, new string[] { apiKey, modelName });
+            List<string> lines = new List<string> { apiKey, modelName };
+            File.WriteAllLines(configPath, lines);
         }
 
         private void InitializeUI()
@@ -198,7 +203,11 @@ namespace CodeBuilderAI
                 dlg.Close();
             };
 
-            dlg.Controls.AddRange(new Control[] { l1, tKey, l2, tModel, bSave });
+            dlg.Controls.Add(l1);
+            dlg.Controls.Add(tKey);
+            dlg.Controls.Add(l2);
+            dlg.Controls.Add(tModel);
+            dlg.Controls.Add(bSave);
             dlg.ShowDialog();
         }
 
@@ -243,10 +252,3 @@ namespace CodeBuilderAI
             req.ContentType = "application/json";
             req.Timeout = 120000;
 
-            JavaScriptSerializer serializer = new JavaScriptSerializer();
-            serializer.MaxJsonLength = int.MaxValue;
-
-            var payload = new
-            {
-                contents = new[]
-                {
