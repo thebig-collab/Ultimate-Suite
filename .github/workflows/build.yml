@@ -1,0 +1,26 @@
+name: Build Ultimate Suite EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile EXEs using Windows C# Compiler
+        shell: cmd
+        run: |
+          mkdir "Ultimate Suite"
+          C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /target:winexe /out:"Ultimate Suite\CodeBuilderAI.exe" /reference:System.Windows.Forms.dll,System.Drawing.dll,System.Web.Extensions.dll CodeBuilderAI.cs
+
+      - name: Upload Ultimate Suite ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ultimate-AI-Gaming-Suite
+          path: Ultimate Suite/
